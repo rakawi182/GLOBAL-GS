@@ -47,6 +47,11 @@ self.addEventListener('fetch', e => {
       try {
         await fill(c);   // pulihkan bila cache terhapus
         for (const [u] of PARTS) blobs.push(await (await c.match(u)).blob());
+        // Chrome membaca manifest dari halaman yang tampil, jadi sisipkan ke app.html.
+        const i = (await blobs[0].slice(0, 1024).text()).indexOf('<head>');
+        if (i >= 0) blobs.splice(0, 1, blobs[0].slice(0, i + 6),
+          '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">',
+          blobs[0].slice(i + 6));
       } catch (_) {
         return new Response('Data belum lengkap. Sambungkan internet lalu muat ulang.',
           {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
