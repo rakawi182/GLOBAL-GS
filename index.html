@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Geoscience</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#05070d">
+<style>body{background:#05070d;color:#cfe3ff;font:16px sans-serif;text-align:center;padding:30vh 20px}</style>
+</head><body>
+<h3>Global Geoscience</h3>
+<p id="s">Downloading data (first visit only)...</p>
+<script>
+const s = document.getElementById('s');
+if (!('serviceWorker' in navigator)) {
+  s.textContent = 'This browser does not support this app. Open it in Chrome over https.';
+} else {
+  const sw = navigator.serviceWorker;
+  sw.addEventListener('message', e => { s.textContent = 'Downloading part ' + e.data.done + ' of ' + e.data.total + '...'; });
+  sw.startMessages();
+  const fail = () => { s.textContent = 'Download failed. Check the connection and reload.'; };
+  sw.register('sw.js').then(r => {
+    const w = r.installing;
+    if (w && !r.active) w.addEventListener('statechange', () => { if (w.state === 'redundant') fail(); });
+    return sw.ready;
+  }).then(() => location.replace('app.html')).catch(fail);
+}
+</script>
+</body></html>
